@@ -1,0 +1,29 @@
+{
+    "FileVersion": 1,
+    "Version": 7,
+    "VersionName": "2.0.0",
+    "FriendlyName": "N2C Asset Export Lite",
+    "Description": "Read-only commandlet that exposes Blueprint assets as canonical JSON for agents.",
+    "Category": "Code Plugins",
+    "CreatedBy": "Protospatial",
+    "CreatedByURL": "https://www.protospatial.com",
+    "DocsURL": "",
+    "SupportURL": "",
+    "CanContainContent": false,
+    "IsBetaVersion": false,
+    "IsExperimentalVersion": false,
+    "Installed": true,
+    "EnabledByDefault": true,
+    "Modules": [
+        {
+            "Name": "N2CAssetExportLite",
+            "Type": "Editor",
+            "LoadingPhase": "Default",
+            "WhitelistPlatforms": [
+                "Win64",
+                "Mac",
+                "Linux"
+            ]
+        }
+    ]
+}
