@@ -9,16 +9,20 @@ description: 读取和比较 Unreal Engine 4.27 项目中的蓝图、枚举、�
 
 ## 入口与前置 setup
 
-唯一公开入口是：
+请从本技能目录（包含 `scripts` 子目录）执行以下命令。
 
 ```powershell
-$PiAgentDir = $env:PI_CODING_AGENT_DIR
-if (-not $PiAgentDir) {
-    $PiAgentDir = Join-Path $HOME ".pi\agent"
-}
+$SkillDir = (Get-Location).Path
+$Blueprint = Join-Path $SkillDir "scripts\blueprint.py"
+$BlueprintDoctor = Join-Path $SkillDir "scripts\blueprint_doctor.py"
+```
 
-$Blueprint = Join-Path $PiAgentDir "skills\personal\blueprint\scripts\blueprint.py"
-$BlueprintDoctor = Join-Path $PiAgentDir "skills\personal\blueprint\scripts\blueprint_doctor.py"
+如果当前目录不是本技能目录，也可以先显式设置 `$SkillDir` 为本文件所在目录：
+
+```powershell
+$SkillDir = "D:\path\to\blueprint"
+$Blueprint = Join-Path $SkillDir "scripts\blueprint.py"
+$BlueprintDoctor = Join-Path $SkillDir "scripts\blueprint_doctor.py"
 ```
 
 执行 `inspect`、`find`、`refs` 或 `diff` 前，入口会自动执行一次幂等 setup：
