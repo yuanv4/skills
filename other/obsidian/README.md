@@ -1,4 +1,4 @@
-Agent Skills for use with Obsidian.
+Agent Skills for use with [Obsidian](https://github.com/kepano/obsidian-skills).
 
 These skills follow the [Agent Skills specification](https://agentskills.io/specification) so they can be used by any skills-compatible agent, including Claude Code, Codex, and Open Code.
 
