@@ -4,4 +4,4 @@ description: A relentless interview to sharpen a plan or design, which also crea
 disable-model-invocation: true
 ---
 
-Call the Skill tool three times, for "ask_user_question", "grilling" and "domain-modeling".
+Call the Skill tool for "grilling" and "domain-modeling", then grill with the `ask_user_question` tool.
