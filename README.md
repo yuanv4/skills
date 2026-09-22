@@ -14,6 +14,11 @@
 │   └── scripts/
 ├── <legacy-controller>-ops/            # 技能目录（自研）
 │   └── SKILL.md
+├── impeccable/            # 技能目录（自研）
+│   ├── SKILL.md
+│   ├── agents/
+│   ├── reference/
+│   └── scripts/
 └── ...
 ```
 
@@ -28,6 +33,7 @@
 | `commit-message` | 按 Conventional Commits 结构生成中文 Git 提交信息 |
 | `nas-safe-compose-deploy` | Synology NAS 群晖 NAS 上的安全 Compose 部署、重启、排障、健康检查与回滚 |
 | `grill-with-question` | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
+| `impeccable` | 面向前端界面的设计、审查、优化与交付质量提升，覆盖 UX、无障碍、响应式、性能、动效等 |
 
 ### 来源：mattpocock/skills
 
