@@ -1,142 +1,52 @@
 ---
 name: blueprint
-description: 读取和比较 Unreal Engine 4.27 项目中的蓝图、枚举、结构体及资产引用。
+description: 读取和比较 Windows 上 Unreal Engine 4.27 项目的蓝图、用户枚举、结构体及资产引用。用于查看蓝图逻辑或图表、提取自定义事件的 UnLua/UFunction 参数签名、搜索资产、查询依赖与反向引用、比较 Git revision 中的资产，或诊断 N2CAssetExportLite 插件；不用于编辑或保存资产。
 ---
 
-# Blueprint 资产读取技能
+# Blueprint 资产读取
 
-通过 `scripts\blueprint.py` 读取 Unreal Engine 4.27 资产。该入口只读资产，不编辑或保存资产。
+使用 [scripts/blueprint.py](scripts/blueprint.py) 作为统一入口。先确认项目和环境，再选择最小输出范围。
 
-## 入口与前置 setup
+## 安全边界与前提
 
-请从本技能目录（包含 `scripts` 子目录）执行以下命令。
+- 在 Windows / UE4.27 环境执行。确认 Python 可用，并显式指定 `.uproject`；省略 `-Project` 时，只从**当前工作目录**查找唯一项目，不从技能目录推断项目。
+- 区分“资产只读”和“环境不变”：`inspect`、`find`、`refs`、`diff` 均先自动 setup，可能为 `.uproject` 添加插件声明、编译并安装引擎级插件。首次运行或环境变化前，先阅读 [setup 与诊断](references/setup.md)，说明写入范围并取得许可。
+- 不把 `-NoProjectMutation` 当作完全只读模式：它只禁止修改 `.uproject`，不禁止安装插件。`setup -VerifyOnly` 不安装插件、不改项目，但仍启动 smoke test 并产生运行产物；它也不会关闭后续读取命令的自动 setup。
+- 关闭正在运行的 Unreal Editor 后再安装插件。权限不足或 setup 失败时停止，不绕过权限、不继续读取。
+- 不移动 `plugin-source/`：setup 按此固定相对路径读取随附的 `N2CAssetExportLite` 源码。
 
-```powershell
-$SkillDir = (Get-Location).Path
-$Blueprint = Join-Path $SkillDir "scripts\blueprint.py"
-$BlueprintDoctor = Join-Path $SkillDir "scripts\blueprint_doctor.py"
-```
+## 最短流程
 
-如果当前目录不是本技能目录，也可以先显式设置 `$SkillDir` 为本文件所在目录：
+将 `$SkillDir` 替换为本 `SKILL.md` 所在目录的绝对路径；不要求切换工作目录：
 
 ```powershell
 $SkillDir = "D:\path\to\blueprint"
 $Blueprint = Join-Path $SkillDir "scripts\blueprint.py"
-$BlueprintDoctor = Join-Path $SkillDir "scripts\blueprint_doctor.py"
-```
+$Project = "D:\path\Game.uproject"
 
-执行 `inspect`、`find`、`refs` 或 `diff` 前，入口会自动执行一次幂等 setup：
-
-1. 在当前目录定位唯一的 `.uproject`，或使用 `-Project` 显式指定。
-2. 读取项目的 `EngineAssociation`。
-3. 在 Unreal 注册表中解析 UE4.27 引擎目录。
-4. 检查全局 `N2CAssetExportLite` 插件的源码版本、hash 和 Win64 DLL。
-5. 插件缺失或过期时，使用该引擎的 `RunUAT.bat BuildPlugin` 编译并安装到 `Engine\Plugins\Marketplace`。
-6. 首次安装或插件版本变化后，启动一次 `N2CBlueprint` smoke test。
-7. setup 失败时停止，不继续读取资产。
-
-安装过程可能需要管理员权限，因为 Epic Launcher 默认将引擎放在 `Program Files` 下。执行前请关闭正在运行的 Unreal Editor。
-
-手动 setup：
-
-```powershell
-python $Blueprint -Project D:\path\Game.uproject setup
-```
-
-显式指定引擎或强制重装：
-
-```powershell
-python $Blueprint -Project D:\path\Game.uproject setup `
-  -EngineRoot D:\UE_Witi -Force -Verify
-```
-
-完整诊断：
-
-```powershell
-python $BlueprintDoctor -Project D:\path\Game.uproject
-```
-
-## 操作
-
-- `inspect`：读取指定蓝图、枚举或结构体；可输出紧凑摘要或事件签名。
-- `find`：按名称搜索可读取的资产。
-- `refs`：查询资产的依赖或反向引用。
-- `diff`：读取两个 Git revision 中的同一资产并比较变化。
-- `setup`：定位引擎并安装或验证全局 `N2CAssetExportLite` 插件。
-
-## 常用命令与帮助
-
-```powershell
-# 读取资产
-python $Blueprint inspect /Game/Path/BP_Name
-
-# 读取大蓝图的紧凑摘要（图表清单与计数）
-python $Blueprint inspect /Game/Path/BP_Name -Summary
-
-# 读取自定义事件的调用参数签名（含位置、方向和容器类型）
-python $Blueprint inspect /Game/Path/BP_Name -Event OnMsgDeleteGuest
-
-# 仅读取名称完全匹配的图表；先使用 -Summary 确认可用名称
-python $Blueprint inspect /Game/Path/BP_Name -Graph EventGraph_Account
-
-# 搜索资产
-python $Blueprint find Player -Kind Blueprint -Limit 20
-
-# 查询依赖或反向引用
-python $Blueprint refs /Game/Path/BP_Name -Reverse -Kind Hard -Limit 100
-
-# 比较两个 Git revision 中的同一资产
-python $Blueprint diff HEAD~1 HEAD /Game/Path/BP_Name
-
-# 对历史比较保留完整编辑器诊断到日志文件
-python $Blueprint -Log diff HEAD~1 HEAD /Game/Path/BP_Name
-
-# 手动执行 setup
-python $Blueprint -Project D:\path\Game.uproject setup
-
-# 查看入口或具体操作的帮助
+# 不启动 Unreal 的参数帮助
 python $Blueprint --help
-python $Blueprint <operation> --help
+# 完成前置检查并获准自动 setup 后，优先读取摘要
+python $Blueprint -Project $Project inspect /Game/Path/BP_Name -Summary
 ```
 
-需要处理当前目录以外的项目时，给操作添加 `-Project D:\path\Game.uproject`。
+1. 不知道资产路径时，使用 `find`，限定种类和结果数。
+2. 查看大蓝图时先用 `inspect -Summary`，再按需读取图表或事件，不直接加载完整单行 JSON。
+3. 查询依赖时使用 `refs`；查询被谁引用时加 `-Reverse`。
+4. 比较历史时使用 `diff <base> <head> <asset>`，确保 revision 解析为不同 commit；先确认 Git LFS 可用及所需历史资产可获取。
+5. 读取命令返回的结果文件；失败时保留错误和日志路径，不把未生成的结果当成空资产。
 
-## 运行约束与输出
+## 按需参考
 
-结果、临时分析空间和可选日志写入项目的 `Saved\N2C` 目录。
+| 任务 | 读取 |
+|---|---|
+| 首次运行、引擎定位、插件安装/验证、权限或 setup 故障 | [setup 与诊断](references/setup.md) |
+| inspect/find/refs/diff 命令、参数和输出语义 | [命令与输出](references/commands.md) |
 
-`diff` 使用 Git worktree、Git LFS 和临时 overlay，不切换或改写当前工作区。
+## 结果与交付
 
-资产读取成功时，入口默认输出 `RESULT=<结果文件>`；读取该文件获取 canonical JSON。对大型蓝图，优先使用 `-Summary`，它额外输出 `SUMMARY=<摘要文件>`，避免读取完整单行 JSON。使用 `-Event <名称>` 时额外输出 `SIGNATURE=<签名文件>`；签名中的 `position` 是传入 UnLua/UFunction 的参数位置，`type` 包含类别、容器和类型路径。
-
-`-Graph` 按图表名称精确匹配（不按种类匹配）；无匹配会失败并列出可用名称。先用 `-Summary` 取得候选名称。
-
-`diff` 要求 base 与 head 解析为不同的 commit；相同 revision 会在创建 Git worktree 或启动 Unreal 前失败。`diff` 失败时总会把完整诊断写入 `Saved\Logs\N2C` 并输出日志路径；常规历史比较仍建议显式使用 `-Log` 以保留成功操作的时序信息。
-
-setup 成功时输出项目、引擎、编辑器、插件、版本、hash、变更状态和 `SMOKE_TEST=` 等键值。`SMOKE_TEST` 可能为 `skipped` 或 `passed`。
-
-## 参数
-
-通用参数：
-
-- `-Project`：显式指定项目路径；省略时从当前目录定位唯一 `.uproject`。
-- `-NoProjectMutation`：禁止自动 setup 修改 `.uproject`；项目未声明 `N2CAssetExportLite` 时直接失败。
-
-setup 参数：
-
-- `-EngineRoot`：引擎自动定位失败时，显式指定引擎目录。
-- `-Force`：强制重新编译并安装插件。
-- `-Verify`：在常规 setup 后验证插件并运行 smoke test；插件缺失或过期时仍会安装或更新插件，但不会修改 `.uproject`。
-- `-VerifyOnly`：只验证已有的引擎和插件并运行 smoke test；不会安装、替换或编译插件，也不会修改 `.uproject`。项目必须已有 `N2CAssetExportLite` 声明。
-
-资产读取参数：
-
-- `-Log`：生成并输出本次读取操作的日志文件。
-- `-EditorCmdPath`：编辑器自动定位失败时，显式指定 `UE4Editor-Cmd.exe`。
-- `-TimeoutSeconds`：单次读取超时时间，默认 `300` 秒。
-- `-Graph`：仅用于 `inspect`，指定蓝图图表。
-- `-Event`：仅用于 `inspect`，按自定义事件名称输出稳定的参数签名；名称未找到时失败。
-- `-Summary`：仅用于 `inspect`，输出适合大资产消费的摘要文件。
-- `-Kind`：用于 `find` 或 `refs`。
-- `-Reverse`：仅用于 `refs`，查询反向引用。
-- `-Limit`：用于 `find` 和 `refs`，范围为 `1` 到 `10000`。
+- 从 `RESULT=` 指向的文件读取 canonical JSON；`-Summary` 额外返回 `SUMMARY=`，`-Event` 额外返回 `SIGNATURE=`。
+- 按图表**名称精确匹配** `-Graph`，不要使用图表种类代替名称；从摘要获取候选名称。
+- 解释事件签名时，保留 `position`（UnLua/UFunction 参数位置）和 `type`（类别、容器、类型路径）。
+- 区分 setup 写入与历史比较：`diff` 阶段使用 Git worktree、Git LFS 和临时 overlay，不切换当前工作区；前置 setup 仍可能修改项目声明。
+- 报告项目、资产、操作/筛选条件、比较的 revision、结果路径和结论。结果与临时分析空间位于 `Saved\N2C`；历史比较失败的完整诊断位于 `Saved\Logs\N2C`。不把输出文件生成成功等同于完整业务逻辑已验证。

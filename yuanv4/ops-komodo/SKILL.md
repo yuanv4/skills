@@ -18,16 +18,20 @@ description: Safely inspect, troubleshoot, and operate the single-host <legacy-t
 
 ## 最短路径
 
-先将技能目录解析为绝对路径，以下命令均在该目录执行：
+先阅读 [API 与脚本](references/api.md) 的凭据与返回约束，再按任务选择参考。将 `SKILL_DIR` 替换为本 `SKILL.md` 所在目录的绝对路径；不要依赖某台机器的技能安装路径：
 
 ```sh
-cd /home/<user>/.agents/skills/yuanv4/ops-<legacy-tool>
+SKILL_DIR='/absolute/path/to/ops-<legacy-tool>'
+cd "$SKILL_DIR" || exit 2
 ./scripts/<legacy-tool>-api.sh --help
+# 确认目标、凭据接收方及访问范围后，按需查询
 ./scripts/<legacy-tool>-api.sh health
 ./scripts/<legacy-tool>-api.sh stacks
 ```
 
-`health` 只是状态摘要，**退出 0 不代表应用健康或更新正常**。继续按任务读取参考：
+这些命令是任务模板，不因加载技能就自动执行。除 `--help` 外，查询可能登录并写入本地 JWT 缓存；不传参数也会执行 `health`。`health` 只是状态摘要，**退出 0 不代表应用健康或更新正常**。
+
+按任务读取参考：
 
 | 任务 | 必读 |
 |---|---|
@@ -63,9 +67,9 @@ localhost,127.0.0.1,core,mongo,<controller>-core,<controller>-mongo,<tailnet-ip>
 2. **确实拉取**：经批准部署后，跟踪该次 `GetUpdate` 至终态，检查整体结果及各阶段日志；`Compose Pull` 应为 `Pulling → Pulled`，不是 `Skipped`。
 3. **运行正确**：核对容器镜像 ID、状态、健康检查、应用日志/业务探针；digest 未变化时容器不重建可能完全正常。
 
-五个 registry-backed 栈：`<service>`（名称拼写如此）、`cliproxyapi`、`<tunnel>`、`<service>`、`<service>`。历史修复移除了它们的 `pull_policy: never`，不要无故加回。
+历史记录中的五个 registry-backed 栈为 `<service>`（名称拼写如此）、`cliproxyapi`、`<tunnel>`、`<service>`、`<service>`；不要把该清单当作当前库存。历史修复移除了它们的 `pull_policy: never`，不要无故加回。
 
-**唯一已知例外：`<reverse-proxy>`** 使用本地镜像 `<reverse-proxy>-cloudflare:2.11.4`，无上游仓库。保留 `pull_policy: never`，`auto_pull` / `auto_update` / `poll_for_updates` 均关闭。不要用手动检测失败来“修复”它，也不要启用自动拉取。
+**历史已知例外：`<reverse-proxy>`** 使用本地镜像 `<reverse-proxy>-cloudflare:2.11.4`，无上游仓库。核实仍采用该方案时，保留 `pull_policy: never`，`auto_pull` / `auto_update` / `poll_for_updates` 均关闭。不要用手动检测失败来“修复”它，也不要擅自启用自动拉取。
 
 ## 交付要求
 

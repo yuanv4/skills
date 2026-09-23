@@ -10,7 +10,6 @@ description: Safely inspect, deploy, restart, troubleshoot, and roll back Docker
 - 目标 NAS：SSH 别名 **`<nas-ssh-alias>`**；约定部署根目录 **`/volume/<pool>/docker`**。
 - 本技能只覆盖 NAS 上的 **Compose 工作负载**。<cloud-provider> cloud-host 的 <legacy-tool> 使用 `ops-<legacy-tool>`；DSM 升级、存储池/RAID 修复、账号及 sudoers 调整不属于本技能。
 - 主机别名和目录是操作约定，不是实时盘点结果。**不预设任何项目、容器、镜像或备份存在**；历史 <legacy-controller>/其他工具的退役记录不能当作当前库存，也不能作为重新部署依据。
-- 旧技能名 `nas-safe-compose-deploy` 已重命名；执行时使用当前技能目录，不依赖旧路径。
 
 ## 不可越过的安全边界
 
@@ -50,4 +49,4 @@ description: Safely inspect, deploy, restart, troubleshoot, and roll back Docker
 
 报告主机/项目/服务、实际命令、变更前后镜像与容器状态、健康/业务探针、备份位置及残余风险。明确区分历史信息、本次观察与已执行变更。
 
-本技能为文档，不提供自动部署脚本。维护文档时校验 frontmatter、相对链接和 shell 示例语法；这些离线检查不能替代 NAS 实测。
+本技能只提供操作指导，不提供自动部署脚本。不要把模板、配置静态校验或本地文档检查当作 NAS 实测。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文提交信息"
+  short_description: "根据实际 Git 变更生成简洁、准确的中文规范提交信息"
+  default_prompt: "使用 $commit-message 根据待提交的实际变更生成中文提交信息，不执行提交或推送。"

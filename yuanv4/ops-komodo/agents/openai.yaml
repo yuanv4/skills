@@ -1,0 +1,4 @@
+interface:
+  display_name: "<legacy-tool> 运维"
+  short_description: "安全维护 cloud-host 的 <legacy-tool>，并区分检测、拉取与运行问题"
+  default_prompt: "使用 $ops-<legacy-tool> 检查 cloud-host 上指定 Stack 的状态，区分检测、拉取和运行问题，先报告证据而不部署。"

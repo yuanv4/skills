@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blueprint 资产读取"
+  short_description: "读取 UE4.27 蓝图、事件签名、资产引用并比较 Git 历史"
+  default_prompt: "使用 $blueprint 读取指定 UE4.27 蓝图；先确认项目路径和自动 setup 的写入许可，再输出摘要。"

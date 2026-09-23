@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synology NAS Compose 运维"
+  short_description: "安全巡检、部署与回滚 Synology NAS NAS 上的 Compose 项目"
+  default_prompt: "使用 $ops-nas-compose 先只读检查 <nas-ssh-alias> 上指定 Compose 项目的状态，列出证据和待审批的变更。"
