@@ -2,9 +2,9 @@
 
 个人技能仓库，供 pi / Codex / Claude Code 等 agent 加载使用。
 
-约定：**每个技能占根目录下的一个目录**，目录内必须有 `SKILL.md`（含 `name`、
+约定：**每个技能占一个独立目录**，目录内必须有 `SKILL.md`（含 `name`、
 `description` frontmatter），可附带 `scripts/`、`agents/`、`references/` 等。
-目录平铺，不按作者或用途再分层。
+运维技能归入 `Operations/`，其他技能保持在根目录；分类目录本身不是技能。
 
 ```
 .
@@ -12,9 +12,15 @@
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── scripts/
-├── <legacy-tool>-ops/            # 技能目录（自研）
-│   ├── SKILL.md
-│   └── scripts/
+├── Operations/           # 运维技能（自研）
+│   ├── nas-compose-ops/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   └── <legacy-tool>-ops/
+│       ├── SKILL.md
+│       ├── references/
+│       ├── scripts/
+│       └── tests/
 ├── impeccable/            # 技能目录（来自 pbakaus/impeccable）
 │   ├── SKILL.md
 │   ├── agents/
@@ -31,8 +37,8 @@
 | --- | --- |
 | `blueprint` | 读取与比较 Unreal Engine 4.27 项目的蓝图、枚举、结构体及资产引用（附 `plugin-source/N2CAssetExportLite` 采集插件） |
 | `commit-message` | 按 Conventional Commits 结构生成中文 Git 提交信息 |
-| `nas-safe-compose-deploy` | Synology NAS 群晖 NAS 上的安全 Compose 部署、重启、排障、健康检查与回滚 |
-| `<legacy-tool>-ops` | 运维<cloud-provider> cloud-host 单机 <legacy-tool>（Core + Periphery + Mongo）：健康检查、Stack/Compose 变更、部署、更新策略、日志，以及自动更新检测失效（DNS 污染 + 10s 硬超时 + 桌面代理出口）的根因与验证 |
+| [`nas-compose-ops`](Operations/nas-compose-ops/SKILL.md) | Synology NAS 群晖 NAS 上的 Compose 运维：受控访问、项目/环境上下文、部署与重启、健康检查、排障及数据安全回滚（原 `nas-safe-compose-deploy`） |
+| [`<legacy-tool>-ops`](Operations/<legacy-tool>-ops/SKILL.md) | 运维<cloud-provider> cloud-host 单机 <legacy-tool>（Core + Periphery + Mongo）：健康检查、Stack/Compose 变更、部署、更新策略、日志，以及自动更新检测失效（DNS 污染 + 10s 硬超时 + 桌面代理出口）的根因与验证 |
 | `grill-with-question` | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
 
 ### 来源：pbakaus/impeccable
@@ -69,4 +75,4 @@
 
 - 上游技能在此为**可编辑副本**，不是 submodule；本地改动会与上游漂移，升级时需与上游对应路径逐文件比对。
 - 使用前先确认上游仓库的许可与最新版本，本仓库不保证同步上游改动。
-- 自研技能直接改根目录下对应目录即可；新增技能按上面的约定建 `<name>/SKILL.md`。
+- 自研技能直接修改对应技能目录；新增运维技能建 `Operations/<name>/SKILL.md`，其他技能建 `<name>/SKILL.md`。
