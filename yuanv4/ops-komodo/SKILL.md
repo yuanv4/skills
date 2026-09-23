@@ -1,13 +1,13 @@
 ---
-name: <legacy-tool>-ops
+name: ops-<legacy-tool>
 description: Safely inspect, troubleshoot, and operate the single-host <legacy-tool> on <cloud-provider> cloud-host (<cloud-host> / tailnet <tailnet-ip>). Use for health checks, stack/Compose changes, deploy verification, Core/Periphery/Mongo maintenance, or update checks that appear to do nothing. Not for NAS Compose operations.
 ---
 
-# <legacy-tool> Ops — cloud-host
+# Ops <legacy-tool> — cloud-host
 
 ## 边界与安全约束
 
-- 仅管理 **cloud-host 上的 <legacy-tool> 和工作负载**。NAS 操作使用 `nas-compose-ops`。
+- 仅管理 **cloud-host 上的 <legacy-tool> 和工作负载**。NAS 操作使用 `ops-nas-compose`。
 - **先读后改**：先核实主机、资源和当前配置；说明目标、影响、精确命令、备份与回滚方法，取得明确批准后才执行变更。不要把变更藏在巡检命令里。
 - `deploy`、通用 `call write/execute`、拉取镜像、重启、编辑配置均不是只读。`check` 不部署，但会写检测缓存并发起 registry 请求，也需说明后执行。
 - `DestroyStack`、`Prune*`、删除镜像/卷/目录等破坏性操作，必须先列出受影响对象并单独确认。验证通过前保留旧镜像、配置和备份；禁止 `down -v` 作为常规修复。
@@ -21,7 +21,7 @@ description: Safely inspect, troubleshoot, and operate the single-host <legacy-t
 先将技能目录解析为绝对路径，以下命令均在该目录执行：
 
 ```sh
-cd /home/<user>/.agents/skills/Operations/<legacy-tool>-ops
+cd /home/<user>/.agents/skills/yuanv4/ops-<legacy-tool>
 ./scripts/<legacy-tool>-api.sh --help
 ./scripts/<legacy-tool>-api.sh health
 ./scripts/<legacy-tool>-api.sh stacks

@@ -1,14 +1,14 @@
 ---
-name: nas-compose-ops
+name: ops-nas-compose
 description: Safely inspect, deploy, restart, troubleshoot, and roll back Docker Compose projects on the Synology NAS Synology NAS (SSH alias <nas-ssh-alias>, deployment root /volume/<pool>/docker). Use for Container Manager / Compose access, project configuration, health checks, and bounded recovery. Not for cloud-host <legacy-tool> or general DSM administration.
 ---
 
-# Synology NAS Compose Ops
+# Ops Synology NAS Compose
 
 ## 范围与事实边界
 
 - 目标 NAS：SSH 别名 **`<nas-ssh-alias>`**；约定部署根目录 **`/volume/<pool>/docker`**。
-- 本技能只覆盖 NAS 上的 **Compose 工作负载**。<cloud-provider> cloud-host 的 <legacy-tool> 使用 `<legacy-tool>-ops`；DSM 升级、存储池/RAID 修复、账号及 sudoers 调整不属于本技能。
+- 本技能只覆盖 NAS 上的 **Compose 工作负载**。<cloud-provider> cloud-host 的 <legacy-tool> 使用 `ops-<legacy-tool>`；DSM 升级、存储池/RAID 修复、账号及 sudoers 调整不属于本技能。
 - 主机别名和目录是操作约定，不是实时盘点结果。**不预设任何项目、容器、镜像或备份存在**；历史 <legacy-controller>/其他工具的退役记录不能当作当前库存，也不能作为重新部署依据。
 - 旧技能名 `nas-safe-compose-deploy` 已重命名；执行时使用当前技能目录，不依赖旧路径。
 
