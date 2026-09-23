@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: 读取和比较 Windows 上 Unreal Engine 4.27 项目的蓝图、用户枚举、结构体及资产引用。用于查看蓝图逻辑或图表、提取自定义事件的 UnLua/UFunction 参数签名、搜索资产、查询依赖与反向引用、比较 Git revision 中的资产，或诊断 N2CAssetExportLite 插件；不用于编辑或保存资产。
+description: Read and compare Blueprints, user-defined enums, structs, and asset references in Unreal Engine 4.27 projects on Windows. Use to inspect Blueprint logic or graphs, extract custom-event parameter signatures for UnLua/UFunction calls, search assets, query dependencies and referencers, compare assets across Git revisions, or diagnose the N2CAssetExportLite plugin. Not for editing or saving assets.
 ---
 
 # Blueprint 资产读取

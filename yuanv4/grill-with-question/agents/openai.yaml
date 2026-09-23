@@ -1,4 +1,4 @@
 interface:
-  display_name: "结构化设计追问"
-  short_description: "通过结构化分轮追问澄清设计决策，并按需记录领域术语和 ADR"
-  default_prompt: "使用 $grill-with-question 通过结构化问答推敲我的计划，并按需记录已确认的术语和重要决策。"
+  display_name: "Structured Design Interview"
+  short_description: "Clarify design decisions and capture terms and ADRs"
+  default_prompt: "Use $grill-with-question to stress-test my plan through structured questions and record agreed terms and significant decisions as needed."
