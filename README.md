@@ -12,8 +12,9 @@
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   └── scripts/
-├── <legacy-controller>-ops/            # 技能目录（自研）
-│   └── SKILL.md
+├── <legacy-tool>-ops/            # 技能目录（自研）
+│   ├── SKILL.md
+│   └── scripts/
 ├── impeccable/            # 技能目录（来自 pbakaus/impeccable）
 │   ├── SKILL.md
 │   ├── agents/
@@ -28,10 +29,10 @@
 
 | 技能 | 说明 |
 | --- | --- |
-| `<legacy-controller>-ops` | 运维自建 <legacy-controller> Manager（Synology NAS NAS）与 Edge Agent（<cloud-provider>）：健康检查、容器/镜像/卷/网络/Compose 巡检、读日志、经 <legacy-controller>-cli 或 REST API 执行变更 |
 | `blueprint` | 读取与比较 Unreal Engine 4.27 项目的蓝图、枚举、结构体及资产引用（附 `plugin-source/N2CAssetExportLite` 采集插件） |
 | `commit-message` | 按 Conventional Commits 结构生成中文 Git 提交信息 |
 | `nas-safe-compose-deploy` | Synology NAS 群晖 NAS 上的安全 Compose 部署、重启、排障、健康检查与回滚 |
+| `<legacy-tool>-ops` | 运维<cloud-provider> cloud-host 单机 <legacy-tool>（Core + Periphery + Mongo）：健康检查、Stack/Compose 变更、部署、更新策略、日志，以及自动更新检测失效（DNS 污染 + 10s 硬超时 + 桌面代理出口）的根因与验证 |
 | `grill-with-question` | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
 
 ### 来源：pbakaus/impeccable
