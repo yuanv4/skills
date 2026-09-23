@@ -4,10 +4,6 @@
 
 ## 目录约定
 
-**按来源所有者分组，每个技能保留独立目录。** 技能目录内必须有 `SKILL.md`
-（含 `name`、`description` frontmatter），可附带 `scripts/`、`agents/`、
-`references/` 等。来源目录只是分类目录，不放 `SKILL.md`。
-
 ```text
 .
 ├── yuanv4/                       # 自研技能
@@ -29,7 +25,6 @@
     └── impeccable/
 ```
 
-技能名不含来源前缀，目录迁移不改变调用名（如 `impeccable`、`ops-<legacy-tool>`）。
 脚本和资源路径应基于实际 `SKILL.md` 所在目录解析，不假定技能位于仓库根目录。
 
 ## 技能清单
@@ -71,9 +66,9 @@
 
 | 技能 | 上游路径 | 说明 |
 | --- | --- | --- |
-| [`domain-modeling`](mattpocock/domain-modeling/SKILL.md) | `skills/engineering/domain-modeling` | 构建并打磨项目领域模型，维护 `CONTEXT.md` 与 ADR |
-| [`grilling`](mattpocock/grilling/SKILL.md) | `skills/productivity/grilling` | 就计划、决策或想法做穷尽式追问，是 `grill-with-question` 的底层原语 |
-| [`handoff`](mattpocock/handoff/SKILL.md) | `skills/productivity/handoff` | 把当前会话压缩成交接文档，供下一个 agent 接手 |
+| [`domain-modeling`](mattpocock/engineering/domain-modeling/SKILL.md) | `skills/engineering/domain-modeling` | 构建并打磨项目领域模型，维护 `CONTEXT.md` 与 ADR |
+| [`grilling`](mattpocock/productivity/grilling/SKILL.md) | `skills/productivity/grilling` | 就计划、决策或想法做穷尽式追问，是 `grill-with-question` 的底层原语 |
+| [`handoff`](mattpocock/productivity/handoff/SKILL.md) | `skills/productivity/handoff` | 把当前会话压缩成交接文档，供下一个 agent 接手 |
 
 ### 来源：pbakaus/impeccable
 
@@ -82,12 +77,3 @@
 | 技能 | 上游路径 | 说明 |
 | --- | --- | --- |
 | [`impeccable`](pbakaus/impeccable/SKILL.md) | `skill` | 前端设计、审查与优化，覆盖 UX、视觉层级、无障碍、响应式、性能和设计系统 |
-
-## 加载与维护
-
-- 当前 Pi 支持递归发现 `~/.agents/skills/` 下的技能，来源分组无需额外配置；迁移后运行 `/reload` 或重新开始会话，以更新技能路径。
-- 不为旧路径保留重复技能或兼容软链，避免递归加载时出现重名。显式引用旧路径的外部配置需同步更新；Codex / Claude Code 等其他客户端应按各自实际加载规则验证，不把 Pi 的验证结果视为通用保证。
-- 上游技能在此为**可编辑副本**，不是 submodule；来源分组不代表自动跟踪上游版本。升级时按本表的上游路径逐文件比对，保留本地适配和许可文件。
-- Impeccable 参考文档中的上游 `.agents/skills/impeccable/…` 写法按其 `SKILL.md` Setup 约定映射到运行时提供的技能目录，不应直接当作本仓库中的旧路径执行。
-- 新增自研技能使用 `yuanv4/<name>/SKILL.md`；运维技能使用 `yuanv4/ops-<name>/SKILL.md`；外部技能使用 `<owner>/<name>/SKILL.md`，并记录上游仓库及原路径。
-- 移动技能时整体迁移脚本、参考、agents 和资源，检查相邻技能链接、硬编码路径、文件权限及加载后的技能名集合。Android 两个技能保持同一上游插件目录，以保留相互引用。
