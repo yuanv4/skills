@@ -1,4 +1,0 @@
-interface:
-  display_name: "Blueprint Asset Reader"
-  short_description: "Inspect UE4.27 assets, signatures, and Git history"
-  default_prompt: "Use $blueprint to inspect a UE4.27 Blueprint and summarize it after confirming the project path and permission for automatic setup writes."

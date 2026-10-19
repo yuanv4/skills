@@ -1,0 +1,11 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0",
+  "FriendlyName": "Blueprint Inspect",
+  "Description": "UE 4.27 read-only single saved Blueprint inspection plus separate disposable create/verify fixture",
+  "Category": "Editor",
+  "EnabledByDefault": false,
+  "CanContainContent": false,
+  "Modules": [{ "Name": "BlueprintInspect", "Type": "Editor", "LoadingPhase": "Default" }]
+}

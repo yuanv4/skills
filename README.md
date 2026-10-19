@@ -11,7 +11,9 @@
 │   ├── commit-message/
 │   ├── grill-with-question/
 │   ├── ops-nas-compose/
-│   └── ops-<legacy-tool>/
+│   ├── ops-<legacy-tool>/
+│   ├── ue427-editor-cpp/
+│   └── ue427-editor-python/
 ├── openai/                       # 来源：openai/plugins、openai/skills
 │   ├── plugins/test-android-apps/skills/
 │   │   ├── android-emulator-qa/
@@ -38,6 +40,8 @@
 | [`grill-with-question`](yuanv4/grill-with-question/SKILL.md) | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
 | [`ops-nas-compose`](yuanv4/ops-nas-compose/SKILL.md) | Synology NAS 群晖 NAS 的受控 Compose 部署、重启、排障、健康检查与回滚（原 `nas-safe-compose-deploy`） |
 | [`ops-<legacy-tool>`](yuanv4/ops-<legacy-tool>/SKILL.md) | <cloud-provider> cloud-host 的 <legacy-tool> 运维：健康检查、Stack/Compose 变更、部署、更新检测与拉取排障，以及 Core/Periphery/Mongo 维护 |
+| [`ue427-editor-cpp`](yuanv4/ue427-editor-cpp/SKILL.md) | Windows UE4.27 的项目级 C++ Editor 模块与 Commandlet：补足 Python 对 Blueprint 图/引脚/函数签名及 UMG 结构读写的反射缺口，附临时宿主技术夹具与编译、保存、新进程复核流程 |
+| [`ue427-editor-python`](yuanv4/ue427-editor-python/SKILL.md) | Windows UE4.27 Editor 原生 Python 的资产查询、重命名、属性修改与显式保存，含能力预检、commandlet 执行和新进程持久化复核；反射缺口转 C++ 技能 |
 
 ### 来源：openai/plugins
 
