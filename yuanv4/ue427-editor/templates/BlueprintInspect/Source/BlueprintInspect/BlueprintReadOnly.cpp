@@ -1,4 +1,5 @@
 #include "BlueprintReadOnly.h"
+#include "UMGReadOnly.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Widget.h"
 #include "Components/PanelWidget.h"
@@ -255,29 +256,7 @@ bool Inspect(UBlueprint* BP, const FString& Selector, bool Summary, int32 MaxNod
     Report->SetNumberField(TEXT("asset_directed_link_count"), LinkCount);
     Report->SetBoolField(TEXT("graph_details_complete_for_asset"), !Summary && Selector.IsEmpty());
 
-    FObject UMG = MakeShared<FJsonObject>();
-    UWidgetBlueprint* WidgetBP = Cast<UWidgetBlueprint>(BP);
-    UMG->SetBoolField(TEXT("applicable"), WidgetBP != nullptr);
-    UMG->SetStringField(TEXT("scope"), TEXT("asset-local WidgetTree hierarchy; no foreign UserWidget trees, slots, bindings, properties or animations"));
-    FItems Widgets;
-    if (WidgetBP && WidgetBP->WidgetTree)
-    {
-        TArray<UWidget*> LocalWidgets;
-        WidgetBP->WidgetTree->GetAllWidgets(LocalWidgets);
-        if (LocalWidgets.Num() > 2000) { Error = TEXT("Widget limit 2000 exceeded"); return false; }
-        UMG->SetStringField(TEXT("root"), Path(WidgetBP->WidgetTree->RootWidget));
-        for (UWidget* Widget : LocalWidgets)
-        {
-            FObject W = MakeShared<FJsonObject>();
-            W->SetStringField(TEXT("path"), Path(Widget));
-            W->SetStringField(TEXT("name"), Widget->GetName());
-            W->SetStringField(TEXT("class"), Path(Widget->GetClass()));
-            W->SetStringField(TEXT("panel_parent"), Path(Widget->GetParent()));
-            Add(Widgets, W);
-        }
-    }
-    UMG->SetArrayField(TEXT("widgets"), Widgets);
-    Report->SetObjectField(TEXT("umg"), UMG);
+    if (!InspectUMG(Cast<UWidgetBlueprint>(BP), Report, Error)) return false;
     Report->SetBoolField(TEXT("package_dirty_after_load"), BP->GetOutermost()->IsDirty());
     return true;
 }
@@ -330,7 +309,7 @@ int32 UBlueprintReadOnlyCommandlet::Main(const FString& Params)
         return 2; // Cannot safely write an error report to an invalid/existing destination.
     }
     FObject Report = MakeShared<FJsonObject>();
-    Report->SetStringField(TEXT("schema"), TEXT("ue427-blueprint-readonly-v1"));
+    Report->SetStringField(TEXT("schema"), TEXT("ue427-blueprint-readonly-v2"));
     Report->SetStringField(TEXT("requested_asset"), Asset);
     Report->SetBoolField(TEXT("summary"), Summary);
     Report->SetStringField(TEXT("graph_selector"), Selector);
@@ -342,7 +321,7 @@ int32 UBlueprintReadOnlyCommandlet::Main(const FString& Params)
         TEXT("private deprecated bIsArray_DEPRECATED; active ContainerType emitted instead"),
         TEXT("split-pin parent/subpin/pass-through relationships and pin UI flags"),
         TEXT("FText identity/localization metadata; only display text emitted"),
-        TEXT("UMG slots, bindings, animations, foreign UserWidget/inherited trees and named-slot attachment edges") }) Text(Unsupported, Item);
+        TEXT("UMG non-Canvas slots, non-allowlisted display properties, animation semantics, foreign/inherited trees and named-slot attachment edges") }) Text(Unsupported, Item);
     Report->SetArrayField(TEXT("unsupported"), Unsupported);
     Report->SetArrayField(TEXT("modified"), FItems());
     Report->SetArrayField(TEXT("saved"), FItems());

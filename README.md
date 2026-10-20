@@ -7,18 +7,16 @@
 ```text
 .
 ├── yuanv4/                       # 自研技能
-│   ├── blueprint/
 │   ├── commit-message/
 │   ├── grill-with-question/
 │   ├── ops-nas-compose/
 │   ├── ops-<legacy-tool>/
-│   ├── ue427-editor-cpp/
-│   └── ue427-editor-python/
+│   └── ue427-editor/
 ├── openai/                       # 来源：openai/plugins、openai/skills
 │   ├── plugins/test-android-apps/skills/
 │   │   ├── android-emulator-qa/
 │   │   └── android-performance/
-│   └── skills/.system/skill-creator/
+│   └── skills/skill-creator/
 ├── mattpocock/                   # 来源：mattpocock/skills
 │   ├── domain-modeling/
 │   ├── grilling/
@@ -27,7 +25,7 @@
     └── impeccable/
 ```
 
-脚本和资源路径应基于实际 `SKILL.md` 所在目录解析，不假定技能位于仓库根目录。
+脚本和资源路径应基于实际 `SKILL.md` 所在目录解析，不假定技能位于仓库根目录。恢复旧会话时按技能名使用本次发现的路径；旧路径出现 ENOENT 后重新发现一次，再读取新路径。UE4.27 当前唯一入口为 `ue427-editor`（已暴露 API 优先 Python，反射缺口转 C++）；旧 `ue427-editor-python` / `ue427-editor-cpp` 已合并移除，不保留永久旧入口 shim；不恢复已退役 blueprint 技能，也不改写历史会话。
 
 ## 技能清单
 
@@ -35,13 +33,11 @@
 
 | 技能 | 说明 |
 | --- | --- |
-| [`blueprint`](yuanv4/blueprint/SKILL.md) | 读取与比较 Unreal Engine 4.27 项目的蓝图、枚举、结构体及资产引用（附 `plugin-source/N2CAssetExportLite` 采集插件） |
 | [`commit-message`](yuanv4/commit-message/SKILL.md) | 按 Conventional Commits 结构生成中文 Git 提交信息 |
 | [`grill-with-question`](yuanv4/grill-with-question/SKILL.md) | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
 | [`ops-nas-compose`](yuanv4/ops-nas-compose/SKILL.md) | Synology NAS 群晖 NAS 的受控 Compose 部署、重启、排障、健康检查与回滚（原 `nas-safe-compose-deploy`） |
 | [`ops-<legacy-tool>`](yuanv4/ops-<legacy-tool>/SKILL.md) | <cloud-provider> cloud-host 的 <legacy-tool> 运维：健康检查、Stack/Compose 变更、部署、更新检测与拉取排障，以及 Core/Periphery/Mongo 维护 |
-| [`ue427-editor-cpp`](yuanv4/ue427-editor-cpp/SKILL.md) | Windows UE4.27 的项目级 C++ Editor 模块与 Commandlet：补足 Python 对 Blueprint 图/引脚/函数签名及 UMG 结构读写的反射缺口，附临时宿主技术夹具与编译、保存、新进程复核流程 |
-| [`ue427-editor-python`](yuanv4/ue427-editor-python/SKILL.md) | Windows UE4.27 Editor 原生 Python 的资产查询、重命名、属性修改与显式保存，含能力预检、commandlet 执行和新进程持久化复核；反射缺口转 C++ 技能 |
+| [`ue427-editor`](yuanv4/ue427-editor/SKILL.md) | Windows UE4.27 Editor 资产与 Blueprint/UMG 自动化统一入口：已暴露 API 优先原生 Python（资产查询、重命名、属性修改、显式保存、纹理导入），反射缺口（Blueprint 图/引脚/函数签名、UMG 结构）转项目级 C++ Editor 模块与 UCommandlet；共用运行、构建与比较脚本，含能力预检和新进程复核流程 |
 
 ### 来源：openai/plugins
 
@@ -60,9 +56,9 @@
 
 | 技能 | 上游路径 | 说明 |
 | --- | --- | --- |
-| [`skill-creator`](openai/skills/.system/skill-creator/SKILL.md) | `.system/skill-creator` | 创建或更新技能的工作流与资源模板 |
+| [`skill-creator`](openai/skills/skill-creator/SKILL.md) | `skill-creator` | 创建或更新技能的工作流与资源模板 |
 
-[skill-creator/LICENSE.txt](openai/skills/.system/skill-creator/LICENSE.txt) 为上游随附的 Apache License 2.0。
+[skill-creator/LICENSE.txt](openai/skills/skill-creator/LICENSE.txt) 为上游随附的 Apache License 2.0。
 
 ### 来源：mattpocock/skills
 
