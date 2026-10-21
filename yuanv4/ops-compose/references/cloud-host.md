@@ -1,64 +1,34 @@
-# cloud-host：<legacy-controller> 发现与写入所有权
+# cloud-host：Compose 与 Dockhand
 
-用户确认 cloud-host 使用 **<legacy-controller>**。除此之外，<legacy-controller> URL、版本、安装目录、凭据、API/CLI、入口、平台拓扑、工作负载清单、权限与备份机制均未知。下文只提供有界发现顺序，不臆造平台细节；未知值保持“待核实”。
+## 当前事实与操作约定
 
-## 连接前提
+以下为 2026-10-21 核实的状态快照，执行相关任务时轻量复核；不是永久清单。目标为 `<user>@<cloud-host>`（`<cloud-hostname>`）。Dockhand 入口 `http://<tailnet-ip>:3553`，宿主机本地入口 `http://127.0.0.1:3553`。使用现有 SSH 配置、`BatchMode=yes` 和 `StrictHostKeyChecking=yes`；host key 变化或目标不符时停止核实。按 cloud 主机实际合法的 sudo/Docker/API 能力操作，不套用 Synology NAS 白名单。
 
-只在本次任务明确允许远端访问，且使用用户/组织认可的 SSH 入口时连接。历史连接线索 `ssh -F ~/.ssh/config <cloud-host>` 与 tailnet 地址 `<tailnet-ip>` 不证明当前身份、授权或 <legacy-controller> 入口。先核对本地 SSH 配置及可信 host key，不读取私钥，不关闭 host-key 检查。
+当前 Compose 定义：
 
-如需 `ssh -G` 检查有效配置，先确认配置文件及其 Include 未包含会执行命令的 `Match exec` 等项；解析配置并非必然无副作用。身份/host key 未能可信核实时停止连接。非交互登录使用 `BatchMode=yes`；连接获准后先以 `hostname`、`id` 核实目标身份。不要默认 root，也不套用 Synology NAS sudo 白名单。
+- `/home/<user>/compose-stacks/<proxy>/compose.yaml`
+- `/home/<user>/compose-stacks/<tunnel>/compose.yaml`
+- `/home/<user>/compose-stacks/<service>/compose.yaml`
+- `/home/<user>/compose-stacks/<service>/compose.yaml`
+- `/home/<user>/compose-stacks/<service>/compose.yaml`
+- `/home/<user>/compose-stacks/<reverse-proxy>/compose.yaml`
+- Dockhand 面板：`/home/<user>/dockhand/compose.yaml`
 
-## 只读发现阶梯
+当前唯一自动应用策略是 `<service>`：`enabled=true`、cron `4 * * * *`（UTC，每小时第 04 分）。其他对象均关闭；`<tunnel>`、`<service>`、`<service>` 先前的 14/24/34 分计划已删除/disabled。环境级 `updateCheckEnabled` 与 `updateCheckAutoUpdate` 当时均为 false，且与逐容器 schedule 独立。相关维护用 `GET /api/auto-update?env=<id>`、`GET /api/schedules` 及目标容器 schedule 复核；不得扩大对象或频率，除非用户明确要求。
 
-每一步仅在该路径授权、工具可用且输出范围安全时进行。某路径被拒绝就停止该路径；可改用另一条本身已授权的来源，不寻找绕过权限的方式。身份不明则停止连接；配置来源未知不阻断所有只读发现，但阻断依赖该来源的写入。
+API 合同见 [Dockhand API v1.0.54](dockhand-v1.0.54.md)，实际版本变化时核对相关路由。
 
-### 1. 主机能力与现有权限
+修改部署定义前核对来源与运行对象，保持单一写入者；来源冲突时暂停相关写入。更新、迁移或恢复按风险检查备份与恢复路径，不要求普通查询或重启先做完整备份。
 
-获准连接且身份核实后，有限查询 `hostname`、`id`，用 `command -v docker` 等判断已有工具。不要默认安装工具、sudo/root、Docker socket 可访问或 Compose 可用。权限错误保留类别并停止该访问路径。
+迁移定义时只迁必要 Compose 文件和 `.env`，业务数据保持原绝对路径；核实相对路径、project/name、端口、网络名称/别名、挂载及 `network_mode: host`。不盲目复制 `./data`，避免创建空库。<reverse-proxy>/<tunnel> 使用 host network，纳管应原地 adopt、不为导入重建业务。**adopt 仅登记，不 deploy、pull、recreate 或更新。**
 
-### 2. 有界容器盘点
+## 仅排障时读：历史线索与验证经验
 
-仅在标准 Docker 命令已存在且当前身份获准访问时，默认只盘点已授权且已核实的 Compose 项目。先填实际 Compose project name（须由既有部署上下文/可信线索核实；<legacy-controller> 对象名不自动等于 Compose project name），再确保变量非空；过滤条件使用实际 Compose project 标签。只输出名称、镜像引用、状态；镜像名是候选线索，不证明其由 <legacy-controller> 管理。
+以下是特定时点的历史记录；仅在相应故障/迁移任务相关时读取并现场复核，不作为当前权威来源。
 
-```sh
-# 远端执行；前提：身份已核实、项目范围只读盘点已获准、当前身份可访问 Docker。
-PROJECT_NAME='<verified-compose-project-name>'
-[ -n "$PROJECT_NAME" ] || { printf '%s\n' 'Compose project name is required' >&2; exit 2; }
-docker ps -a --filter "label=com.docker.compose.project=$PROJECT_NAME" \
-  --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
-```
-
-若已有确切容器 ID/名称且该单容器查询已获授权，可直接按需查询该对象，不必先盘点项目。无过滤整机盘点是独立分支，仅在用户明确授权读取整机容器元数据时使用，不是默认回退；项目未知且无此授权时，先从已授权来源获取线索或补充授权。独立分支仍仅输出必要字段：
-
-```sh
-docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
-```
-
-针对获准目标按需查询具体容器的状态、镜像 ID、挂载或特定 Compose 标签；不得取 Env、完整 labels、完整 inspect 或无界 logs。读取日志前按 [共同保密规则](workflow.md#3-凭据秘密与远端数据) 控制服务、时间、数量及泄露风险。
-
-### 3. 管理面与配置权威来源
-
-从已认可的访问入口、负责人提供记录、既知且获准的配置目录或有限部署元数据推进。<legacy-controller> URL 和 API 未知：不根据端口映射拼 URL、不扫描端口、不试探端点、不猜 API/CLI。不得全盘递归搜索，也不得从环境变量翻找凭据。
-
-Compose working-directory / config-files 标签（如果存在）仅是线索：验证路径、文件/版本和当前运行对象的对应关系，确认它是否为权威来源。发现路径不存在、标签缺失或权限不足时报告结果；不盲目扩大搜索范围。
-
-记录各项的来源与事实类别（用户确认、历史线索、本次观察、推断）；至少分别核实：目标项目/服务、配置权威来源、环境/秘密来源（只记录来源不记录值）、数据挂载、备份/恢复方式、操作者权限与审计证据。未知项明确保留，不用推断填空。
-
-### 4. 写入前管理链验证
-
-拟写入之前形成实际链路：
-
-```text
-权威定义 → <legacy-controller>/其他平台如何加载或同步 → 部署动作
-→ 实际运行对象 → 审计记录与恢复路径
-```
-
-确认谁能写入、哪些字段由平台生成/管理，以及 UI/API/CLI 是否处于同一权威管理链。禁止的是未经协调的多头写入，不是所有跨工具协作。若来源冲突或链路无法确认，停止变更并请负责人指定权威来源；不得绕过 <legacy-controller> 直接改主机文件。
-
-已核实且获批的 UI 工作流可以用于制定计划，不需要为执行而虚构 API。只有 API/CLI 确为必要时，才依据实际版本的可信官方说明确认入口、权限和影响；本文件不列猜测端点或版本。
-
-## <legacy-controller> 计划输入
-
-继续只读发现时未知项可保留。任何写入前须按共同流程说明目标、差异、实际 pull/build/依赖/重建/初始化迁移效果、停机和数据影响、所需权限、保护、验收与有界恢复。备份位置/完整性/恢复机制须现场确认；不使用猜测路径或未经验证的历史备份。
-
-无法确认管理面或配置权威链时，只停止依赖它的写入路径；可报告已获准观察到的有限状态及缺口。此规则既不授权执行，也不永久禁止用户未来明确批准的远端运维。
+- Dockhand v1.0.54 快照：端口绑定 loopback 与指定 tailnet IP、未绑定 `0.0.0.0`；<proxy> Docker bridge peer 也能访问容器 3000，因此不能声称仅 tailnet 可访问，<reverse-proxy>/<tunnel> 转发需按任务核实。`FEAT_API_DOCS` 默认关闭；需要时可受限读取，不暗中开放公网。社区 MCP 未安装，不能声称已有 MCP/token。初始凭据位置 `/home/<user>/dockhand/initial-admin.json`，可由本机工具按任务消费，可能已失效/删除；不回显内容、不擅自重置密码。
+- 旧 `/home/<user>/<legacy-tool>/stacks`、runtime labels、`/app/data/projects` 是历史线索，不据此重写旧源或认定当前权威。2026-10-21 曾有六个业务容器加 Dockhand；不是永久服务清单。相关任务以 Dockhand `GET /api/stacks/sources?env=<实际环境ID>` 的 `composePath`/`sourceType`、运行对象和当前文件为准。
+- <legacy-controller> 容器当时已 stop/rm，仅移除容器、未带 `-v`；`<legacy-volume>` 卷、旧镜像、`/home/<user>/<legacy-controller>/compose.yaml`、旧网络/备份保留。不要擅自恢复 <legacy-controller> 或删除旧数据。恢复旧 controller 配置前停 Dockhand 自动化以免双写。
+- 网络曾验证 DockerHub `registry-1.docker.io`/`auth.docker.io` 直连 TCP 443 超时；Docker daemon 配置 mirror `https://<registry-mirror>` 不代理面板 HTTP。<proxy> external bridge `<proxy-network>`、alias `<proxy>` 可用；Dockhand 原版 Node 24.18.1 曾在 `HTTP_PROXY`/`HTTPS_PROXY=http://<proxy>:7890` 与 `NODE_USE_ENV_PROXY=1` 下正负控验证可用，`NO_PROXY` 仅需 localhost/loopback。升级运行时后重验；Node/Bun/Go 代理行为不同，`docker pull` 成功不证明面板 registry 检查可用。默认不启用全机代理/TUN，不公开 7890/9090。
+- 镜像诊断需区分运行容器 `Image`、本地 tag ID、远端平台 manifest 与 `RepoDigests`，不混淆 config digest 和 manifest。`latest` 显示 up-to-date 不证明容器已重建；历史 image ID 不是永久期望。自动更新可能 stop/recreate 并触发应用迁移；按风险检查恢复路径，分层验收镜像、容器健康和业务语义。镜像回退不等于恢复数据。
+- 历史备份目录线索 `/home/<user>/ops-backups/<legacy-controller>-<proxy>/...` 不代表最新备份或恢复演练。一般受保护备份可用 `/home/<user>/ops-backups/` 下时间戳路径，先检查空间、权限并核验完成。Dockhand volume helper cleanup 仅处理 `dockhand.volume.helper=true` 的 helper/过期缓存容器，不删业务卷/镜像、不等于 Docker prune；批量 prune 或删除未指定对象先询问。
