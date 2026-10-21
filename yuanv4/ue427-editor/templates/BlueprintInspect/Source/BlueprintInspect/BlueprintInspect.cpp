@@ -3,6 +3,8 @@
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetBlueprintGeneratedClass.h"
 #include "Components/TextBlock.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 #include "EdGraph/EdGraph.h"
 #include "EdGraph/EdGraphPin.h"
 #include "EdGraphSchema_K2.h"
@@ -119,11 +121,17 @@ bool Verify(UBlueprint* BP, UWidgetBlueprint* Widget, TSharedRef<FJsonObject> Re
     { Error = TEXT("Fixture reciprocal exec connection, SkillFunction or name-to-string map mismatch"); return false; }
     Report->SetStringField(TEXT("connection"), TEXT("SkillBeginPlay.then <-> SkillPrint.execute; exactly one reciprocal link on each pin"));
     UTextBlock* Text = Widget->WidgetTree ? Cast<UTextBlock>(Widget->WidgetTree->FindWidget(TEXT("SkillText"))) : nullptr;
-    if (!Text || Widget->WidgetTree->RootWidget != Text || Text->GetText().ToString() != TEXT("SkillSmokeText") ||
+    UCanvasPanel* Root = Widget->WidgetTree ? Cast<UCanvasPanel>(Widget->WidgetTree->RootWidget) : nullptr;
+    UTextBlock* Other = Widget->WidgetTree ? Cast<UTextBlock>(Widget->WidgetTree->FindWidget(TEXT("SkillOther"))) : nullptr;
+    UCanvasPanelSlot* Slot = Text ? Cast<UCanvasPanelSlot>(Text->Slot) : nullptr;
+    if (!Text || !Other || !Root || Root->GetChildrenCount()!=2 || Root->GetChildAt(0)!=Text || Root->GetChildAt(1)!=Other ||
+        !Text->bIsVariable || Other->bIsVariable || !Slot || !Slot->GetAutoSize() || Slot->GetZOrder()!=3 ||
+        Slot->GetPosition()!=FVector2D(12,34) || Text->GetText().ToString() != TEXT("SkillSmokeText") ||
+        !FindFProperty<FObjectPropertyBase>(Widget->GeneratedClass,TEXT("SkillText")) ||
         !Widget->GeneratedClass || Widget->Status == BS_Error)
     { Error = TEXT("Widget named TextBlock/text/root or compiled class mismatch"); return false; }
     Report->SetStringField(TEXT("signature"), TEXT("SkillEvent(Value:int32); graph pin output and generated function CPF_Parm checked"));
-    Report->SetStringField(TEXT("widget"), TEXT("SkillText:TextBlock=SkillSmokeText; root checked; no rendering"));
+    Report->SetStringField(TEXT("widget"), TEXT("Canvas root; SkillText/SkillOther child order, Canvas position/AutoSize/ZOrder, IsVariable/generated property and text checked; no rendering"));
     return true;
 }
 }
@@ -217,9 +225,17 @@ int32 UBlueprintInspectCommandlet::Main(const FString& Params)
                 else
                 {
                     Modified.Add(MakeShared<FJsonValueString>(WidgetPackage));
+                    UCanvasPanel* Root = Widget->WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(),TEXT("SkillRoot"));
+                    Root->bIsVariable=false;
+                    Widget->WidgetTree->RootWidget=Root;
                     UTextBlock* Text = Widget->WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("SkillText"));
-                    Widget->WidgetTree->RootWidget = Text;
+                    Text->bIsVariable=true;
                     Text->SetText(FText::FromString(TEXT("SkillSmokeText")));
+                    UCanvasPanelSlot* Slot=Root->AddChildToCanvas(Text);
+                    Slot->SetPosition(FVector2D(12,34)); Slot->SetSize(FVector2D(100,25)); Slot->SetAutoSize(true); Slot->SetZOrder(3);
+                    UTextBlock* Other=Widget->WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("SkillOther"));
+                    Other->bIsVariable=false; Other->SetText(FText::FromString(TEXT("Second")));
+                    Root->AddChildToCanvas(Other)->SetZOrder(5);
                     if (!Compile(Widget)) Error = TEXT("Widget Blueprint compilation failed");
                 }
             }
@@ -242,6 +258,8 @@ int32 UBlueprintInspectCommandlet::Main(const FString& Params)
         Verify(BP, Widget, Report, Error);
     }
     if (!Error.IsEmpty()) { Errors.Add(MakeShared<FJsonValueString>(Error)); UE_LOG(LogTemp, Error, TEXT("%s"), *Error); }
+    Report->SetStringField(TEXT("schema"), TEXT("ue427-disposable-fixture-v2"));
+    Report->SetBoolField(TEXT("requested_scope_complete"), Error.IsEmpty());
     Report->SetStringField(TEXT("status"), Error.IsEmpty() ? TEXT("ok") : TEXT("error"));
     Report->SetStringField(TEXT("mode"), Mode);
     Report->SetStringField(TEXT("verification"), Mode == TEXT("verify") ? TEXT("fresh process disk load; no saves") : TEXT("compiled in memory and explicitly saved; requires fresh verify process"));

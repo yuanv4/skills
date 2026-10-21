@@ -32,4 +32,4 @@ if not unreal.EditorAssetLibrary.save_loaded_asset(asset, only_if_is_dirty=False
 
 新进程加载新对象，检查类、名称、属性及全部受影响引用方的实际路径；检查旧路径的 AssetData/包文件状态，存在时再辨别是否 redirector，不无范围清理。旧路径可能因 redirector 仍能加载，不能用“旧路径能加载”判定重命名失败。保存失败可能已留下新包、旧包、redirector 或部分引用修改，先读日志/报告与磁盘状态再恢复。
 
-Niagara 的 `set_editor_property("bIsEnabled", ...)` 曾因 protected 失败。不要试遍相似拼写或所有属性；先查目标 4.27 头文件和可调用 API，必要时转用[原生 Editor 模块](../../ue427-editor-cpp/SKILL.md)。
+Niagara 的 `set_editor_property("bIsEnabled", ...)` 曾因 protected 失败。不要试遍相似拼写或所有属性；先查目标 4.27 头文件和可调用 API，必要时转用[原生 Editor 模块](cpp-build-and-inspection.md)。

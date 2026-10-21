@@ -1,5 +1,27 @@
 # 已执行原生验证与限制
 
+## 2026-10-20：v2 UMG、共享脚本及实际项目验收
+
+本轮证据根 **R**=`C:/Users/<user>/AppData/Local/Temp/ue427-improve-dpl8i1lb`，是取证路径而非可移植默认值。修改前`before/`保存两技能与README完整副本，`before-sha256.json`及三个工作区`before-*-status/diff/staged.txt`记录前态；父代理恢复中断时另存`recovery/pre-resume-*`。最终源码/范围diff与清单在`final-*`、`scoped-diff.patch`、`scoped-before-after.diff`；不以Git历史代替工作树快照。
+
+真实引擎仍为D:/UE_Witi 4.27.2，VS2019 14.29及既有SDK，没有安装依赖或主动修改/重建引擎。先完成最小脚本/UMG扩展并立即正常UBT/UHT构建、新进程读取，早于比较器与长文档。`build/run-c6f855656caa4b0ba125a109eedeb4cd`保留含空格+Unicode宿主的失败：UHT成功，4.27 UBT生成MSVC response路径拆分导致C1083/exit6；检查日志后使用新的ASCII宿主，未降低保护开关。
+
+成功构建`build/run-12e4ca182dcf4c3b8cf3fe623283c9c8/manifest.json`：`UnrealBuildTool.exe UE4Editor Win64 Development -Project=<R>/Host/SkillHost.uproject -Module=BlueprintInspect -NoEngineChanges -NoHotReload -NoHotReloadFromIDE -Log=<that run>/build.log`，2026-10-20T03:15:43Z至03:16:00Z、exit0。DLL SHA256=`4B8A515FE5A16DA8E8F4D20F2A66CEBD7713DB5E5AF81C37BA7E6073C68E67A0`；UBT SHA256=`10CA8BE6595578E669B92CBA691B4F67676393F03B23BDA306B82DB044BEEA57`。manifest含引擎Build.version/modules、插件Source/descriptor、DLL/发现清单身份。`static-checks.json`再次核对最终模板9文件与真实编译副本及build manifest SHA256完全相同，不因恢复或缺上下文LSP重复构建。
+
+新宿主create=`early/run-598d3eaabc004491bbe3127e593b14ac`；最早独立标准reader=`early/run-83dbf8c3037344c4953f0352cb803988`。两者均exit0/正确schema/errors=[]/完整/正常关闭。reader读回3widgets、根Canvas的SkillText/SkillOther次序、variable true/false、唯一生成SkillText属性、文本、Canvas(12,34)/AutoSize=true/ZOrder3；目标hash不变。create仅保存固定两临时包；后续独立verify=`reader-regression/run-16e7158f1b3442929c261ac192d9aaf9`不保存。`reader-regression-results.json`记录Actor full/selected报告、24pin/2互反有向links、两类签名及MaxPins=1拒绝；`native-output-negative/run-2b1d4cdb4150479bb6ee023d48fdbf8c/process.json`证明已有native输出exit2、sentinel SHA256不变。
+
+**本轮实际WiiSport项目已执行标准reader，不借用HudArtwork历史验收。** 首次`project-read/run-5bc6f1e0dd6d44a3a7bcb98ebc4e69a9`exit1缺commandlet类，目标hash不变；根因为-PLUGIN发现但模板EnabledByDefault=false未启用。runner增加-EnablePlugins=BlueprintInspect；中途外部UBT/LiveAI存在时拒绝启动，未干扰他人。最终`project-read/run-34327aa2374542c19a62cf4494013d7a/manifest.json`以明确WiiSport.uproject、临时descriptor、-PLUGIN+-EnablePlugins、-Asset=/Game/GameSeaplane/UI/WBP_SP_HUD.WBP_SP_HUD -Summary执行，exit0/ok/完整/正常shutdown，modified/saved=[]。`project-facts.json`记录当时磁盘的380widgets/322生成控件属性、0 editor bindings/0动画路径；并发任务已改资产，不能硬套旧222/187。HUD运行前后SHA256均`EC2657E41E147DF6FBB07053901B72EA7452C20871A0DCC2DB75F9FB673C6CAE`，uproject均`A23AC7A067F2DBF909824C2CB0A027E2581E0DF2C205878FC5DDB10089A23DB9`。未安装插件到生产、未改生产声明/资产；hash保证限所列文件与这次运行窗口，不承诺其他会话始终不变。
+
+比较器实测`python <skill>/tests/check-umg-comparison.py <real fixture reader report> <R>/compare-final`：11例通过，包括生成控件绑定改变、editor binding增加、slot布局、展示、IsVariable、允许children结构变化但全局leaf序改变、保护组、unsupported panel/缺完整性负例及预声明分组正例。`compare-cli-results.json`另实测CLI成功/结构化差异失败输出。只支持Canvas stable ZOrder+child index与明确叶子，不宣称当前生产HUD中的Overlay/HorizontalBox/VerticalBox paint或non-Canvas slot比较通过；详情见[图与UMG](cpp-blueprint-umg.md)。
+
+runner真实UE负例分别保留manifest：`runner-negatives/{wrong-schema,error-status-exit0}`、`runner-negative-group1/{missing,malformed}`、`runner-negative-self-exit/{premature-exit,nonzero,incomplete,claims-write}`；缺/坏报告、错误报告但exit0、ok报告但exit1、ok报告但自进程kernel终止exit3/缺正常关闭均被拒绝。`runner-negative-self-exit/results.json`还核对CREATE_NEW sentinel；恢复后`resume-strict-report-test`证明字符串"true"不能冒充bool完整性，`resume-final-probe`通过最终runner；`resume-build-preflight`验证最终新增的项目/插件边界与模块声明检查在UBT前拒绝错误模块，没有重编。
+
+保留原故障而非删掉：早期os._exit(3)卡在UE CRT teardown，三个外层检查超时，未形成最终manifest。`cleanup-results.json`记录父代理明确允许后，仅对本轮3个自有DisposableHost注入进程核实完整映像/创建时间/命令行/父PID/launch记录并以精确handle清理，全部TerminateProcess=true/WaitAfter=0；没有杀用户/生产进程。交付负例已改用GetCurrentProcess自终止，不再使用os._exit；通用runner本身没有杀进程逻辑。日志/报告/调用失败原件保留，不当作成功suite。
+
+静态与发现：`skill-loading.json`使用已安装Pi1.3.0与1.1.0真实loadSkillsFromDir，两技能各1项/零诊断，没有建立聊天session或模型请求。`static-checks.json`包括Python3.7语法、相对链接、uplugin JSON、源码/构建身份及host-only probe集合隔离；`powershell-parse.json`4个ps1零解析错误。skill-creator quick_validate因宿主无PyYAML退出1，未安装；实际Pi发现通过。最终主动LSP检查13路径：5clean、3findings、5inconclusive；38条主要为缺CoreMinimal.h及级联，另有无上下文unused-include提示，已有会话disposition隐藏29条；不是全clean，详见`lsp-final-notes.json`。原生兼容证据来自同源真实UBT/UHT和UE执行，不用诊断标记替代。
+
+剩余边界：未做本轮视觉/PIE/cook、动画语义、非Canvas slot/paint比较、foreign/inherited树或全部N2C替代；未测16MiB/磁盘满/恶意资产/跨工具进程竞态。读取可能触发PostLoad/依赖编译及日志/DDC/Saved副作用；不是零文件写入沙箱。以下旧节保留历史含义，不冒充v2本轮覆盖。
+
 ## 2026-10-19：独立只读入口验收
 
 本次证据根 **R**：`C:/Users/<user>/AppData/Local/Temp/ue427-readonly-inspect-bi4w3fh9`。这是本机临时取证路径，不是默认运行路径。`R/pre-edit/`、`pre-edit-sha256.json` 和 `git-status-before.txt` 在修改未跟踪技能前保存了完整 C++ 技能及子模块状态；最终范围 diff 为 `scoped-diff.patch`。
@@ -58,7 +80,7 @@ D:/UE_Witi/Engine/Binaries/Win64/UE4Editor-Cmd.exe <F>/SkillHost.uproject -run=B
 
 ## 上一切片证据（保留历史，不代表新版夹具重跑）
 
-这些是本机取证路径，**不是可移植默认值**；复现步骤见[构建与运行](build-and-inspection.md)。版本为 Windows UE `4.27.2-0+++UE4+Release-4.27`，预装 VS2019 14.29 工具链及 Windows 10 SDK，未安装依赖。
+这些是本机取证路径，**不是可移植默认值**；复现步骤见[构建与运行](cpp-build-and-inspection.md)。版本为 Windows UE `4.27.2-0+++UE4+Release-4.27`，预装 VS2019 14.29 工具链及 Windows 10 SDK，未安装依赖。
 
 ## 编译证据
 
