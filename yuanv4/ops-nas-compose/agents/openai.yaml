@@ -1,4 +1,0 @@
-interface:
-  display_name: "Synology NAS Compose Operations"
-  short_description: "Safely inspect, deploy, and roll back Synology NAS Compose projects"
-  default_prompt: "Use $ops-nas-compose to start with a read-only check of the specified Compose project on <nas-ssh-alias> and report evidence and changes requiring approval."

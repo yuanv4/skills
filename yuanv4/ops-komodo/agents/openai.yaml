@@ -1,4 +1,0 @@
-interface:
-  display_name: "<legacy-tool> Operations"
-  short_description: "Diagnose cloud-host <legacy-tool> checks, pulls, and runtime issues"
-  default_prompt: "Use $ops-<legacy-tool> to inspect the specified Stack on cloud-host, distinguish update-check, image-pull, and runtime issues, and report evidence without deploying."
