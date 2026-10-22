@@ -1,4 +1,0 @@
-interface:
-  display_name: "Chinese Commit Messages"
-  short_description: "Draft concise Chinese commit messages from actual changes"
-  default_prompt: "Use $commit-message to draft a Chinese commit message from the actual changes intended for the commit, without committing or pushing."

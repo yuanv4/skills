@@ -7,7 +7,7 @@
 ```text
 .
 ├── yuanv4/                       # 自研技能
-│   ├── commit-message/
+│   ├── commit/
 │   ├── grill-with-question/
 │   ├── ops-compose/
 │   └── ue427-editor/
@@ -32,7 +32,7 @@
 
 | 技能 | 说明 |
 | --- | --- |
-| [`commit-message`](yuanv4/commit-message/SKILL.md) | 按 Conventional Commits 结构生成中文 Git 提交信息 |
+| [`commit`](yuanv4/commit/SKILL.md) | Git 提交前必用的安全提交流程与 Conventional Commits 中文提交信息 |
 | [`grill-with-question`](yuanv4/grill-with-question/SKILL.md) | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
 | [`ops-compose`](yuanv4/ops-compose/SKILL.md) | Synology NAS NAS 与 cloud-host <legacy-controller> 的 Docker Compose 运维；按主机路由到共享流程和主机参考，<legacy-controller> 实现参数待核实 |
 | [`ue427-editor`](yuanv4/ue427-editor/SKILL.md) | Windows UE4.27 Editor 资产与 Blueprint/UMG 自动化统一入口：已暴露 API 优先原生 Python（资产查询、重命名、属性修改、显式保存、纹理导入），反射缺口（Blueprint 图/引脚/函数签名、UMG 结构）转项目级 C++ Editor 模块与 UCommandlet；共用运行、构建与比较脚本，含能力预检和新进程复核流程 |

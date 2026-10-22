@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git Commit Workflow"
+  short_description: "Follow the safe Git commit workflow and write Chinese commit messages"
+  default_prompt: "Use $commit to follow the required Git commit workflow before any commit, or draft a Chinese commit message from the intended changes without committing or pushing."
