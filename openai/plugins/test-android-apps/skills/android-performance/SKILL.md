@@ -5,7 +5,7 @@ description: Gather and interpret Android performance evidence on an adb target 
 
 # Android Performance
 
-Use this skill to capture Android performance evidence for adb-installable apps. CPU sampling usually requires a debuggable or profileable build; frame stats, Perfetto, and logcat can still help when an app cannot be sampled. Compose with `../android-emulator-qa/SKILL.md` for device selection, build/install/launch, UI driving, screenshots, UI trees, and logcat capture.
+Use this skill to capture Android performance evidence for adb-installable apps. CPU sampling usually requires a debuggable or profileable build; frame stats, Perfetto, and logcat can still help when an app cannot be sampled.
 
 ## Core Workflow
 
@@ -65,7 +65,7 @@ adb -s "$SERIAL" shell simpleperf record \
   --duration "$MAX_DURATION_SECONDS"
 ```
 
-While that command is running, perform exactly one focused flow with adb input, UI automation, or `android-emulator-qa`.
+While that command is running, perform exactly one focused flow with adb input or UI automation.
 
 Stop Simpleperf from another command and wait for the recording command to exit:
 

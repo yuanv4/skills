@@ -13,7 +13,6 @@
 │   └── ue427-editor/
 ├── openai/                       # 来源：openai/plugins、openai/skills
 │   ├── plugins/test-android-apps/skills/
-│   │   ├── android-emulator-qa/
 │   │   └── android-performance/
 │   └── skills/skill-creator/
 ├── mattpocock/                   # 来源：mattpocock/skills
@@ -43,10 +42,7 @@
 
 | 技能 | 上游路径 | 说明 |
 | --- | --- | --- |
-| [`android-emulator-qa`](openai/plugins/test-android-apps/skills/android-emulator-qa/SKILL.md) | `plugins/test-android-apps/skills/android-emulator-qa` | 用 adb 驱动模拟器做 Android 功能流验证：启动、输入、UI 树检查、截图、logcat |
 | [`android-performance`](openai/plugins/test-android-apps/skills/android-performance/SKILL.md) | `plugins/test-android-apps/skills/android-performance` | 采集与解读 Android 的 CPU、帧时间和内存性能证据 |
-
-[android-emulator-qa/LICENSE.txt](openai/plugins/test-android-apps/skills/android-emulator-qa/LICENSE.txt) 为上游随附的 Apache License 2.0。
 
 ### 来源：openai/skills
 
