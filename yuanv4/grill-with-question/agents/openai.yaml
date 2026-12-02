@@ -1,4 +1,0 @@
-interface:
-  display_name: "Structured Design Interview"
-  short_description: "Clarify design decisions and capture terms and ADRs"
-  default_prompt: "Use $grill-with-question to stress-test my plan through structured questions and record agreed terms and significant decisions as needed."

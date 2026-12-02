@@ -6,68 +6,17 @@
 
 ```text
 .
-├── yuanv4/                       # 自研技能
-│   ├── commit/
-│   ├── grill-with-question/
-│   ├── ops-compose/
-│   └── ue427-editor/
-├── openai/                       # 来源：openai/plugins、openai/skills
-│   ├── plugins/test-android-apps/skills/
-│   │   └── android-performance/
-│   └── skills/skill-creator/
-├── mattpocock/                   # 来源：mattpocock/skills
-│   ├── domain-modeling/
-│   ├── grilling/
-│   └── handoff/
-└── pbakaus/                      # 来源：pbakaus/impeccable
-    └── impeccable/
+├── deveco-cli/                 # HarmonyOS 开发命令行（DevEco CLI）
+├── harmonyos-screen-events/    # HarmonyOS 熄屏/亮屏事件接入 Cocos2d-x Lua
+└── ops-compose/                # Synology NAS NAS 与 cloud-host 的 Docker Compose 运维
 ```
 
-脚本和资源路径应基于实际 `SKILL.md` 所在目录解析，不假定技能位于仓库根目录。恢复旧会话时按技能名使用本次发现的路径；旧路径出现 ENOENT 后重新发现一次，再读取新路径。UE4.27 当前唯一入口为 `ue427-editor`（已暴露 API 优先 Python，反射缺口转 C++）；旧 `ue427-editor-python` / `ue427-editor-cpp` 已合并移除，不保留永久旧入口 shim；不恢复已退役 blueprint 技能，也不改写历史会话。
+每个技能目录以 `SKILL.md` 为入口，脚本和资源路径基于该文件所在目录解析，不假定技能位于仓库根目录。恢复旧会话时按技能名使用本次发现的路径；旧路径出现 ENOENT 后重新发现一次，再读取新路径。
 
 ## 技能清单
 
-### 自研：yuanv4
-
 | 技能 | 说明 |
 | --- | --- |
-| [`commit`](yuanv4/commit/SKILL.md) | Git 提交前必用的安全提交流程与 Conventional Commits 中文提交信息 |
-| [`grill-with-question`](yuanv4/grill-with-question/SKILL.md) | 用 `ask_user_question` 驱动的追问式设计审查；依赖 `grilling` + `domain-modeling` 两个技能 |
-| [`ops-compose`](yuanv4/ops-compose/SKILL.md) | Synology NAS NAS 与 cloud-host <legacy-controller> 的 Docker Compose 运维；按主机路由到共享流程和主机参考，<legacy-controller> 实现参数待核实 |
-| [`ue427-editor`](yuanv4/ue427-editor/SKILL.md) | Windows UE4.27 Editor 资产与 Blueprint/UMG 自动化统一入口：已暴露 API 优先原生 Python（资产查询、重命名、属性修改、显式保存、纹理导入），反射缺口（Blueprint 图/引脚/函数签名、UMG 结构）转项目级 C++ Editor 模块与 UCommandlet；共用运行、构建与比较脚本，含能力预检和新进程复核流程 |
-
-### 来源：openai/plugins
-
-上游：<https://github.com/openai/plugins>（`test-android-apps` 插件）
-
-| 技能 | 上游路径 | 说明 |
-| --- | --- | --- |
-| [`android-performance`](openai/plugins/test-android-apps/skills/android-performance/SKILL.md) | `plugins/test-android-apps/skills/android-performance` | 采集与解读 Android 的 CPU、帧时间和内存性能证据 |
-
-### 来源：openai/skills
-
-上游：<https://github.com/openai/skills>
-
-| 技能 | 上游路径 | 说明 |
-| --- | --- | --- |
-| [`skill-creator`](openai/skills/skill-creator/SKILL.md) | `skill-creator` | 创建或更新技能的工作流与资源模板 |
-
-[skill-creator/LICENSE.txt](openai/skills/skill-creator/LICENSE.txt) 为上游随附的 Apache License 2.0。
-
-### 来源：mattpocock/skills
-
-上游：<https://github.com/mattpocock/skills>
-
-| 技能 | 上游路径 | 说明 |
-| --- | --- | --- |
-| [`domain-modeling`](mattpocock/engineering/domain-modeling/SKILL.md) | `skills/engineering/domain-modeling` | 构建并打磨项目领域模型，维护 `CONTEXT.md` 与 ADR |
-| [`grilling`](mattpocock/productivity/grilling/SKILL.md) | `skills/productivity/grilling` | 就计划、决策或想法做穷尽式追问，是 `grill-with-question` 的底层原语 |
-| [`handoff`](mattpocock/productivity/handoff/SKILL.md) | `skills/productivity/handoff` | 把当前会话压缩成交接文档，供下一个 agent 接手 |
-
-### 来源：pbakaus/impeccable
-
-上游：<https://github.com/pbakaus/impeccable>
-
-| 技能 | 上游路径 | 说明 |
-| --- | --- | --- |
-| [`impeccable`](pbakaus/impeccable/SKILL.md) | `skill` | 前端设计、审查与优化，覆盖 UX、视觉层级、无障碍、响应式、性能和设计系统 |
+| [`deveco-cli`](deveco-cli/SKILL.md) | HarmonyOS 的脚手架、构建、安装运行、调试、设备与模拟器、日志、签名、文档检索和 UI 检查；封装 DevEco Studio 的 `hvigor`、`ohpm`、`hdc` 与模拟器工具链 |
+| [`harmonyos-screen-events`](harmonyos-screen-events/SKILL.md) | 为 Cocos2d-x Lua 游戏补齐 HarmonyOS 熄屏/亮屏事件链：系统公共事件 → ArkTS 订阅 → NAPI 导出 → Cocos 线程派发 → `MyApp.lua` 回调；含线程边界、去重与真机验证要求 |
+| [`ops-compose`](ops-compose/SKILL.md) | 用户自有 Synology NAS Synology NAS 与 cloud-host Dockhand 上的 Docker Compose 运维：排查、部署、更新、备份与恢复，按主机路由到共享流程和主机参考 |
