@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # DSH handoff
 
-Read [handoff](../handoff/SKILL.md) directly and follow its document-writing rules. It is manual-only, so read the file rather than invoking it through the skill tool. Use the current unfinished work when no task is supplied. Editing this skill does not start a handoff.
+Locate the installed `handoff` skill by name through skill discovery, read its instruction file directly, and follow its document-writing rules. Use the current unfinished work when no task is supplied. Editing this skill does not start a handoff.
 
 Apply these DSH additions:
 
