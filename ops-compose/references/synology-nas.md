@@ -1,6 +1,6 @@
-# Synology NAS：NAS 访问与 Compose 操作
+# Synology NAS：访问与 Compose 操作
 
-本文件仅适用于 Synology NAS Synology NAS。既有工作负载默认用 Compose 管理，避免 DSM UI 与 CLI 并发修改同一项目；常规维护优先用 Compose，不用单独的 `docker restart`/`docker run` 替代现有定义。确有诊断需要时可使用已有 Docker 能力，但临时诊断不成为项目权威来源。本文件不适用于 cloud-host。
+本文件仅适用于 Synology NAS。既有工作负载默认用 Compose 管理，避免 DSM UI 与 CLI 并发修改同一项目；常规维护优先用 Compose，不用单独的 `docker restart`/`docker run` 替代现有定义。确有诊断需要时可使用已有 Docker 能力，但临时诊断不成为项目权威来源。本文件不适用于 cloud host。
 
 ## 访问与身份
 
